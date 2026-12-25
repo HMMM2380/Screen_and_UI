@@ -2,8 +2,7 @@
 #define SIM_SCREEN_H
 
 #ifdef __cplusplus
-extern "C"
-{
+extern "C" {
 #endif
 
 #include <stdint.h>

@@ -8,7 +8,6 @@
 #include "SDL_timer.h"
 #include "SDL_video.h"
 #include <stdint.h>
-#include <wchar.h>
 
 static SDL_Window   *g_win;
 static SDL_Renderer *g_ren;
@@ -50,25 +49,19 @@ Sim_present (const uint8_t *buf)
 {
 	const uint32_t off_color = 0xFF000000;
 
-	for (int page = 0; page < OLED_PAGES; ++page)
-		{
-			for (int x = 0; x < OLED_X_LENGTH; ++x)
-				{
-					uint8_t bits
-					    = buf[page * OLED_RAWS + x];
+	for (int page = 0; page < OLED_PAGES; ++page) {
+		for (int x = 0; x < OLED_X_LENGTH; ++x) {
+			uint8_t bits = buf[page * OLED_RAWS + x];
 
-					int y0 = page * 8;
-					for (int b = 0; b < 8; ++b)
-						{
-							int y = y0 + b;
-							g_buf[y * OLED_RAWS
-							      + x]
-							    = (bits & (1U << b)
-							           ? 0xFFFFFFFF
-							           : off_color);
-						}
-				}
+			int y0 = page * 8;
+			for (int b = 0; b < 8; ++b) {
+				int y = y0 + b;
+				g_buf[y * OLED_RAWS + x]
+				    = (bits & (1U << b) ? 0xFFFFFFFF
+				                        : off_color);
+			}
 		}
+	}
 
 	SDL_UpdateTexture (g_tex, NULL, g_buf, OLED_RAWS * sizeof (uint32_t));
 	SDL_RenderClear (g_ren);
@@ -80,14 +73,12 @@ int
 Sim_pump (void)
 {
 	SDL_Event e;
-	while (SDL_PollEvent (&e))
-		{
-			if (e.type == SDL_QUIT)
-				return 0;
-			if (e.type == SDL_KEYDOWN
-			    && e.key.keysym.sym == SDLK_ESCAPE)
-				return 0;
-		}
+	while (SDL_PollEvent (&e)) {
+		if (e.type == SDL_QUIT)
+			return 0;
+		if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE)
+			return 0;
+	}
 
 	return 1;
 }

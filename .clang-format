@@ -5,6 +5,23 @@ UseTab: ForIndentation
 
 IndentExternBlock: NoIndent
 
+BreakBeforeBraces: Custom
+BraceWrapping:
+    AfterControlStatement: Never # if/for/while/do/switch 的 { 不换行
+    AfterFunction: true # 函数定义的 { 仍换行（GNU 风格）
+    AfterEnum: true
+    AfterStruct: true
+    AfterUnion: true
+    AfterClass: true
+    AfterNamespace: true
+    AfterExternBlock: false
+    BeforeCatch: false # } catch 保持同一行
+    BeforeElse: false # } else 保持同一行
+    IndentBraces: false
+    SplitEmptyFunction: true
+    SplitEmptyRecord: true
+    SplitEmptyNamespace: true
+
 AlignConsecutiveMacros: Consecutive
 AlignConsecutiveAssignments: Consecutive
 AlignConsecutiveBitFields: Consecutive
