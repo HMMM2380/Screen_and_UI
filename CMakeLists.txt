@@ -16,21 +16,22 @@ aux_source_directory(${CMAKE_CURRENT_SOURCE_DIR}/UI/Src UI_SRC)
 aux_source_directory(${CMAKE_CURRENT_SOURCE_DIR}/Drivers/Src DRIVERS_SRC)
 aux_source_directory(${CMAKE_CURRENT_SOURCE_DIR}/fonts FONTS_SRC)
 
-add_library(screen_ui_core STATIC
-    ${UI_SRC}
-    ${DRIVERS_SRC}
-    ${FONTS_SRC}
-)
+add_library(screen_ui_core STATIC ${UI_SRC} ${DRIVERS_SRC} ${FONTS_SRC})
 
-target_include_directories(screen_ui_core PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/Drivers/Inc
-    ${CMAKE_CURRENT_SOURCE_DIR}/fonts
-    ${CMAKE_CURRENT_SOURCE_DIR}/UI/Inc
-    ${CMAKE_CURRENT_SOURCE_DIR}/Libc/DataStruct/Inc
+target_include_directories(
+    screen_ui_core
+    PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/Drivers/Inc
+        ${CMAKE_CURRENT_SOURCE_DIR}/fonts
+        ${CMAKE_CURRENT_SOURCE_DIR}/UI/Inc
+        ${CMAKE_CURRENT_SOURCE_DIR}/Libc/DataStruct/Inc
 )
 
 if(CMAKE_BUILD_TYPE STREQUAL "Release")
-    set_property(TARGET screen_ui_core PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
+    set_property(
+        TARGET screen_ui_core
+        PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE
+    )
 endif()
 
 list(REMOVE_ITEM CMAKE_C_IMPLICIT_LINK_LIBRARIES ob)
