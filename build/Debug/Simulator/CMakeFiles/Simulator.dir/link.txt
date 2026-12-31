@@ -1,0 +1,1 @@
+/usr/bin/c++ -g -Wl,--dependency-file=CMakeFiles/Simulator.dir/link.d CMakeFiles/Simulator.dir/Core/Src/sim_main.cpp.o CMakeFiles/Simulator.dir/Core/Src/sim_screen.c.o -o ../bin/Simulator  /usr/lib64/libSDL3.so.0.4.22 ../libscreen_ui_core.a -lgcc_s_asneeded -lgcc_s_asneeded

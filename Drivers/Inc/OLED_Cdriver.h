@@ -33,7 +33,7 @@ enum OLED_COLOR
 };
 
 static inline int
-OLED_range_isok (struct OLED *oled, const uint16_t x0, const uint16_t x1,
+oled_range_isok (struct OLED *oled, const uint16_t x0, const uint16_t x1,
                  const uint16_t y0, const uint16_t y1)
 {
 	if (!oled || x0 >= oled->x_len || x1 >= oled->x_len
@@ -44,7 +44,7 @@ OLED_range_isok (struct OLED *oled, const uint16_t x0, const uint16_t x1,
 }
 
 static inline int
-OLED_init (struct OLED *oled, uint8_t *init_cmd, size_t icmd_len,
+oled_init (struct OLED *oled, uint8_t *init_cmd, size_t icmd_len,
            uint16_t x_len, uint16_t y_len, uint8_t *Gbuf,
            int (*send_data) (uint8_t *, size_t),
            int (*send_cmd) (uint8_t *, size_t))
@@ -68,12 +68,12 @@ OLED_init (struct OLED *oled, uint8_t *init_cmd, size_t icmd_len,
 
 	if (send_cmd)
 		return send_cmd (init_cmd, icmd_len);
-	else
-		return STATE_NORMAL;
+
+	return STATE_NORMAL;
 }
 
 static inline int
-OLED_cmd (struct OLED *oled, uint8_t *cmd, size_t s)
+oled_cmd (struct OLED *oled, uint8_t *cmd, size_t s)
 {
 	if (oled && oled->send_cmd)
 		return oled->send_cmd (cmd, s);
@@ -82,7 +82,7 @@ OLED_cmd (struct OLED *oled, uint8_t *cmd, size_t s)
 }
 
 static inline int
-OLED_flush_all (struct OLED *oled)
+oled_flush_all (struct OLED *oled)
 {
 	if (oled && oled->send_data)
 		return oled->send_data (oled->_Gbuf, oled->_Gbuf_size);
@@ -91,15 +91,15 @@ OLED_flush_all (struct OLED *oled)
 }
 
 static inline void
-OLED_clear_all (struct OLED *oled)
+oled_clear_all (struct OLED *oled)
 {
 	memset (oled->_Gbuf, 0, oled->_Gbuf_size);
 }
 
 static inline int
-OLED_pixel (struct OLED *oled, uint16_t x, uint16_t y, enum OLED_COLOR color)
+oled_pixel (struct OLED *oled, uint16_t x, uint16_t y, enum OLED_COLOR color)
 {
-	CHECK_ARG (STATE_NOT_NORMAL (OLED_range_isok (oled, x, 0, y, 0)),
+	CHECK_ARG (STATE_NOT_NORMAL (oled_range_isok (oled, x, 0, y, 0)),
 	           STATE_ARG_FAULT)
 
 	const uint16_t bit = 0x01 << (y & 0x07U);
@@ -114,10 +114,10 @@ OLED_pixel (struct OLED *oled, uint16_t x, uint16_t y, enum OLED_COLOR color)
 }
 
 static inline int
-OLED_draw_vline (struct OLED *oled, uint16_t x, uint16_t y0, uint16_t y1,
+oled_draw_vline (struct OLED *oled, uint16_t x, uint16_t y0, uint16_t y1,
                  enum OLED_COLOR color)
 {
-	CHECK_ARG (STATE_NOT_NORMAL (OLED_range_isok (oled, x, 0, y0, y1)),
+	CHECK_ARG (STATE_NOT_NORMAL (oled_range_isok (oled, x, 0, y0, y1)),
 	           STATE_ARG_FAULT)
 
 	const uint16_t ys    = y0 < y1 ? y0 : y1;
@@ -156,10 +156,10 @@ OLED_draw_vline (struct OLED *oled, uint16_t x, uint16_t y0, uint16_t y1,
 }
 
 static inline int
-OLED_draw_hline (struct OLED *oled, uint16_t x0, uint16_t x1, uint16_t y,
+oled_draw_hline (struct OLED *oled, uint16_t x0, uint16_t x1, uint16_t y,
                  enum OLED_COLOR color)
 {
-	CHECK_ARG (STATE_NOT_NORMAL (OLED_range_isok (oled, x0, x1, y, 0)),
+	CHECK_ARG (STATE_NOT_NORMAL (oled_range_isok (oled, x0, x1, y, 0)),
 	           STATE_ARG_FAULT)
 
 	const uint16_t xs = x0 < x1 ? x0 : x1;
@@ -180,39 +180,39 @@ OLED_draw_hline (struct OLED *oled, uint16_t x0, uint16_t x1, uint16_t y,
 }
 
 static inline int
-OLED_draw_rect (struct OLED *oled, uint16_t x0, uint16_t y0, uint16_t x1,
+oled_draw_rect (struct OLED *oled, uint16_t x0, uint16_t y0, uint16_t x1,
                 uint16_t y1, enum OLED_COLOR color)
 {
-	CHECK_ARG (STATE_NOT_NORMAL (OLED_range_isok (oled, x0, x1, y0, y1)),
+	CHECK_ARG (STATE_NOT_NORMAL (oled_range_isok (oled, x0, x1, y0, y1)),
 	           STATE_ARG_FAULT)
 
-	OLED_draw_hline (oled, x0, x1, y0, color);
-	OLED_draw_hline (oled, x0, x1, y1, color);
-	OLED_draw_vline (oled, x0, y0, y1, color);
-	OLED_draw_vline (oled, x1, y0, y1, color);
+	oled_draw_hline (oled, x0, x1, y0, color);
+	oled_draw_hline (oled, x0, x1, y1, color);
+	oled_draw_vline (oled, x0, y0, y1, color);
+	oled_draw_vline (oled, x1, y0, y1, color);
 
 	return STATE_NORMAL;
 }
 
 static inline int
-OLED_fill_rect (struct OLED *oled, uint16_t x0, uint16_t y0, uint16_t x1,
+oled_fill_rect (struct OLED *oled, uint16_t x0, uint16_t y0, uint16_t x1,
                 uint16_t y1, enum OLED_COLOR color)
 {
-	CHECK_ARG (STATE_NOT_NORMAL (OLED_range_isok (oled, x0, x1, y0, y1)),
+	CHECK_ARG (STATE_NOT_NORMAL (oled_range_isok (oled, x0, x1, y0, y1)),
 	           STATE_ARG_FAULT)
 
 	const uint16_t xe = x0 > x1 ? x0 : x1;
 	for (uint16_t x = (x0 < x1 ? x0 : x1); x <= xe; ++x)
-		OLED_draw_vline (oled, x, y0, y1, color);
+		oled_draw_vline (oled, x, y0, y1, color);
 
 	return STATE_NORMAL;
 }
 
 static inline const char
-OLED_putc (struct OLED *oled, const char c, uint16_t x, uint16_t y,
+oled_putc (struct OLED *oled, const char c, uint16_t x, uint16_t y,
            const uint8_t font_size)
 {
-	CHECK_ARG (STATE_NOT_NORMAL (OLED_range_isok (oled, x, 0, y, 0)), '\0')
+	CHECK_ARG (STATE_NOT_NORMAL (oled_range_isok (oled, x, 0, y, 0)), '\0')
 
 	if (c == '\0' || c == '\n')
 		return c;
@@ -256,11 +256,11 @@ OLED_putc (struct OLED *oled, const char c, uint16_t x, uint16_t y,
 }
 
 static inline const char *
-OLED_puts (struct OLED *oled, const char *s, uint16_t x, uint16_t y,
+oled_puts (struct OLED *oled, const char *s, uint16_t x, uint16_t y,
            const uint8_t font_size)
 {
 	CHECK_ARG (
-	    (STATE_NOT_NORMAL (OLED_range_isok (oled, x, 0, y, 0)) || !s),
+	    (STATE_NOT_NORMAL (oled_range_isok (oled, x, 0, y, 0)) || !s),
 	    NULL)
 
 	const uint8_t *font;

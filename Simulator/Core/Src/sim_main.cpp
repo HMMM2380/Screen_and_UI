@@ -1,6 +1,6 @@
 #include "Fake_bus.hpp"
 #include "OLED_PPdriver.hpp"
-#include "SDL_timer.h"
+#include "SDL3/SDL_timer.h"
 #include "sim_screen.h"
 #include <cstdint>
 #include <cstdlib>
@@ -18,21 +18,20 @@ main (int argc, char *argv[])
 	OLEDCpp<FakeBus, OLED_X_LENGTH, OLED_Y_LENGTH, 0x40, nullptr, 0> oled;
 
 	oled.PutS ("Hellow", 0, 0, 8);
-	// oled.PutC ('a', 0, 0, 8);
 	oled.FlushAll ();
 	Sim_delay (2000);
 
 	while (Sim_pump ()) {
 		uint32_t t0 = SDL_GetTicks ();
 		oled.ClearAll ();
+		oled.PutS ("Now:150", 0, 0, 8);
+		oled.PutS ("Set:210", 8 * 8, 0, 8);
+		oled.PutS ("State:\nShort Circuit!", 0, 20, 8);
 		/*
-		oled.PutS ("12345678900\nAaBbCcDdEe\n<>?|\\~!@#$%"
-		           "^&*:()+",
-		           0, 0, 8);
-		           */
 		oled.FillRect (0, 56, x, 63, OLED_COLOR_MAIN);
-		oled.FlushAll ();
 		x = (x + 1) % OLED_RAWS;
+		*/
+		oled.FlushAll ();
 
 		uint32_t spent = SDL_GetTicks () - t0;
 		if (spent < frame_ms)

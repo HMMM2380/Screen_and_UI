@@ -1,13 +1,15 @@
 #include "sim_screen.h"
-#include "SDL.h"
-#include "SDL_events.h"
-#include "SDL_hints.h"
-#include "SDL_keycode.h"
-#include "SDL_pixels.h"
-#include "SDL_render.h"
-#include "SDL_timer.h"
-#include "SDL_video.h"
+#include "SDL3/SDL.h"
+#include "SDL3/SDL_events.h"
+#include "SDL3/SDL_hints.h"
+#include "SDL3/SDL_keycode.h"
+#include "SDL3/SDL_pixels.h"
+#include "SDL3/SDL_render.h"
+#include "SDL3/SDL_timer.h"
+#include "SDL3/SDL_video.h"
+#include <SDL3/SDL_surface.h>
 #include <stdint.h>
+#include <wchar.h>
 
 static SDL_Window   *g_win;
 static SDL_Renderer *g_ren;
@@ -17,31 +19,41 @@ static uint32_t      g_buf[OLED_X_LENGTH * OLED_Y_LENGTH];
 int
 Sim_init (const char *title, int scale)
 {
-	if (SDL_Init (SDL_INIT_VIDEO))
+	if (!SDL_Init (SDL_INIT_VIDEO))
 		return -1;
 
-	g_win = SDL_CreateWindow (title, SDL_WINDOWPOS_CENTERED,
-	                          SDL_WINDOWPOS_CENTERED,
-	                          OLED_X_LENGTH * scale, OLED_Y_LENGTH * scale,
-	                          (SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE));
+	g_win = SDL_CreateWindow (title, OLED_X_LENGTH * scale,
+	                          OLED_Y_LENGTH * scale, SDL_WINDOW_RESIZABLE);
 	if (!g_win)
-		return -1;
+		goto WIN_ERR;
 
-	SDL_SetHint (SDL_HINT_RENDER_SCALE_QUALITY, "0");
+	SDL_DisplayID display = SDL_GetPrimaryDisplay ();
+	SDL_SetWindowPosition (g_win, SDL_WINDOWPOS_CENTERED_DISPLAY (display),
+	                       SDL_WINDOWPOS_CENTERED_DISPLAY (display));
 	SDL_SetHint (SDL_HINT_RENDER_DRIVER, "software");
-	g_ren = SDL_CreateRenderer (g_win, -1, SDL_RENDERER_SOFTWARE);
-	if (!g_ren)
-		return -1;
 
-	SDL_RenderSetLogicalSize (g_ren, OLED_X_LENGTH, OLED_Y_LENGTH);
+	g_ren = SDL_CreateRenderer (g_win, "software");
+	if (!g_ren)
+		goto REN_ERR;
+
+	SDL_SetRenderLogicalPresentation (g_ren, OLED_X_LENGTH, OLED_Y_LENGTH,
+	                                  SDL_LOGICAL_PRESENTATION_STRETCH);
 
 	g_tex = SDL_CreateTexture (g_ren, SDL_PIXELFORMAT_ABGR8888,
 	                           SDL_TEXTUREACCESS_STREAMING, OLED_X_LENGTH,
 	                           OLED_Y_LENGTH);
-	if (!g_tex)
-		return -1;
+	if (g_tex) {
+		SDL_SetTextureScaleMode (g_tex, SDL_SCALEMODE_NEAREST);
+		return 0;
+	}
 
-	return 0;
+	SDL_DestroyTexture (g_tex);
+REN_ERR:
+	SDL_DestroyRenderer (g_ren);
+WIN_ERR:
+	SDL_DestroyWindow (g_win);
+	SDL_Quit ();
+	return -1;
 }
 
 void
@@ -65,7 +77,7 @@ Sim_present (const uint8_t *buf)
 
 	SDL_UpdateTexture (g_tex, NULL, g_buf, OLED_RAWS * sizeof (uint32_t));
 	SDL_RenderClear (g_ren);
-	SDL_RenderCopy (g_ren, g_tex, NULL, NULL);
+	SDL_RenderTexture (g_ren, g_tex, NULL, NULL);
 	SDL_RenderPresent (g_ren);
 }
 
@@ -74,9 +86,9 @@ Sim_pump (void)
 {
 	SDL_Event e;
 	while (SDL_PollEvent (&e)) {
-		if (e.type == SDL_QUIT)
+		if (e.type == SDL_EVENT_QUIT)
 			return 0;
-		if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE)
+		if (e.type == SDL_EVENT_KEY_DOWN && e.key.key == SDLK_ESCAPE)
 			return 0;
 	}
 

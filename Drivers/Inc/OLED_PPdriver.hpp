@@ -11,17 +11,17 @@ template <typename Bus, size_t x_len, size_t y_len, uint8_t send_cmd,
 class OLEDCpp
 {
       private:
-	static inline constexpr size_t pages{ y_len >> 3 };
-	static inline constexpr size_t _Gbuf_size{ pages * x_len };
+	static inline constexpr size_t all_pages{ y_len >> 3 };
+	static inline constexpr size_t _Gbuf_size{ all_pages * x_len };
 
 	Bus _bus_;
 
 	struct
 	{
 		uint8_t scmd{ send_cmd };
-		uint8_t data[pages][x_len]{ 0 };
+		uint8_t data[all_pages][x_len]{ { 0 } };
 	} _all_buf_;
-	uint8_t (&_Gbuf)[pages][x_len];
+	uint8_t (&_Gbuf)[all_pages][x_len];
 
       public:
 	explicit constexpr OLEDCpp () noexcept : _Gbuf{ _all_buf_.data } {}
@@ -31,8 +31,8 @@ class OLEDCpp
 	{
 		if (init_cmds && init_cmd_size)
 			return _bus_.Write (init_cmds, init_cmd_size);
-		else
-			return STATE_SOFT_ERROR;
+
+		return STATE_SOFT_ERROR;
 	}
 
 	inline int
@@ -56,10 +56,10 @@ class OLEDCpp
 		const uint16_t bit  = 1U << (y & 0x07U);
 		if (color)
 			/* y / 8 <=> y >> 3 */
-			_Gbuf[y][x] |= bit;
+			_Gbuf[page][x] |= bit;
 		else
 			/* y / 8 <=> y >> 3 */
-			_Gbuf[y][x] &= ~bit;
+			_Gbuf[page][x] &= ~bit;
 
 		return STATE_NORMAL;
 	}
@@ -160,7 +160,7 @@ class OLEDCpp
 		return STATE_NORMAL;
 	}
 
-	inline const char
+	inline char
 	PutC (const char c, uint16_t x, uint16_t y, const uint8_t font_size)
 	{
 		CHECK_ARG (x >= x_len || y >= y_len, '\0')
@@ -194,7 +194,7 @@ class OLEDCpp
 			page_base += pages * x_len;
 			xs = 0;
 		}
-		if (page_base >= pages)
+		if (page_base >= all_pages)
 			page_base = 0;
 
 		for (uint16_t i{ 0 }; i < pages; ++i) {
